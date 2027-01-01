@@ -14,7 +14,7 @@ const banners = [
     href: "/recruit",
     eyebrow: "RECRUIT",
     title: "採用情報 / RECRUIT",
-    body: "商業映画・Netflix現場 × 最先端AIクリエイティブ。制作部・マネージャー募集中",
+    body: "商業映画・Netflix現場 × 最先端AIクリエイティブ。制作部・マネージャー募集中。制作部アシスタント（業務委託・未経験OK）も募集しています",
   },
 ] as const;
 

@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Send } from "lucide-react";
+import { Mail, Send } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import CosmicGoldParticles from "@/components/CosmicGoldParticles";
 import { companyInfo } from "@/data/works";
@@ -26,30 +26,113 @@ const reasons = [
   },
 ] as const;
 
-const positions = [
+type PositionRow = { label: string; value: string };
+
+type Position = {
+  id: string;
+  title: string;
+  badge?: string;
+  rows: PositionRow[];
+  applyRole: string;
+};
+
+const positions: Position[] = [
+  {
+    id: "contract",
+    title: "制作部アシスタント（業務委託）",
+    badge: "業務委託・未経験OK",
+    rows: [
+      { label: "契約形態", value: "業務委託" },
+      {
+        label: "業務内容",
+        value:
+          "ドラマ・映画などの撮影現場で、制作部のアシスタント業務をお願いします。現場進行の補助、ロケ地や車両まわりのサポート、書類や香盤表の準備などが中心です。",
+      },
+      {
+        label: "求める人物像",
+        value:
+          "・ドラマ・映画制作に興味がある方\n・都内近郊にお住まいの方\n・普通自動車免許があり、運転できる方\n・未経験の方も歓迎します\n・PCはWord・Excelの基本操作ができれば大丈夫です",
+      },
+      { label: "活動場所", value: "都内近郊の各撮影現場（八王子近郊でなくてもOK）" },
+      { label: "報酬", value: "経験・稼働日数に応じて相談" },
+    ],
+    applyRole: "制作部アシスタント（業務委託）",
+  },
   {
     id: "production",
     title: "制作部スタッフ（現場進行・ロケーションコーディネート）",
-    duties:
-      "映画・ドラマ・配信作品・CM・企業映像のロケハン、撮影許可申請（道路使用・警察・自治体協議）、香盤管理、撮影現場の統括進行、ロケ地オーナー様との調整業務。",
-    profile:
-      "映画・ドラマ制作に興味がある方、周囲と円滑にコミュニケーションが取れる方（未経験・アシスタント志望も歓迎／普通自動車免許あれば尚可）。",
+    rows: [
+      {
+        label: "業務内容",
+        value:
+          "映画・ドラマ・配信作品・CM・企業映像のロケハン、撮影許可申請（道路使用・警察・自治体協議）、香盤管理、撮影現場の統括進行、ロケ地オーナー様との調整業務。",
+      },
+      {
+        label: "求める人物像",
+        value:
+          "映画・ドラマ制作に興味がある方、周囲と円滑にコミュニケーションが取れる方（未経験・アシスタント志望も歓迎／普通自動車免許あれば尚可）。",
+      },
+    ],
+    applyRole: "制作部スタッフ",
   },
   {
     id: "manager",
     title: "マネージャー（クリエイター・アーティスト・IPマネジメント）",
-    duties:
-      "所属アーティスト・AIクリエイター・タレント（AKBB・YUMITA等）のスケジュール管理、クライアント窓口・営業推進、SNS（YouTube/TikTok）プロモーション企画、タイアップ案件の進行管理。",
-    profile:
-      "エンタメ・SNSトレンドへの感度が高い方、クリエイターの魅力を世の中に広めるプロデュース意欲のある方（芸能マネージャーや広告・SNS運用経験者優遇）。",
+    rows: [
+      {
+        label: "業務内容",
+        value:
+          "所属アーティスト・AIクリエイター・タレント（AKBB・YUMITA等）のスケジュール管理、クライアント窓口・営業推進、SNS（YouTube/TikTok）プロモーション企画、タイアップ案件の進行管理。",
+      },
+      {
+        label: "求める人物像",
+        value:
+          "エンタメ・SNSトレンドへの感度が高い方、クリエイターの魅力を世の中に広めるプロデュース意欲のある方（芸能マネージャーや広告・SNS運用経験者優遇）。",
+      },
+    ],
+    applyRole: "マネージャー",
   },
-] as const;
+];
 
 const roleOptions = [
+  "制作部アシスタント（業務委託）",
   "制作部スタッフ",
   "マネージャー",
   "カジュアル面談希望",
 ] as const;
+
+const contractApplyBody = [
+  "お名前：",
+  "年齢：",
+  "連絡先：",
+  "運転免許の有無：",
+  "志望動機：",
+  "",
+].join("\n");
+
+function applyMailto(role: string, body?: string) {
+  const subject =
+    role === "制作部アシスタント（業務委託）"
+      ? "【応募】制作部アシスタント（業務委託）"
+      : `【応募】${role}`;
+  const text =
+    body ??
+    [
+      `希望職種：${role}`,
+      "お名前：",
+      "年齢：",
+      "連絡先：",
+      "運転免許の有無：",
+      "志望動機：",
+      "",
+    ].join("\n");
+  return `${companyInfo.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+}
+
+const contractApplyMail = applyMailto(
+  "制作部アシスタント（業務委託）",
+  contractApplyBody,
+);
 
 type FormState = {
   name: string;
@@ -63,7 +146,7 @@ const initial: FormState = {
   name: "",
   email: "",
   phone: "",
-  role: "制作部スタッフ",
+  role: "制作部アシスタント（業務委託）",
   message: "",
 };
 
@@ -73,6 +156,23 @@ export default function RecruitContent() {
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const subject =
+      form.role === "制作部アシスタント（業務委託）"
+        ? "【応募】制作部アシスタント（業務委託）"
+        : `【応募】${form.role}`;
+    const body = [
+      `希望職種：${form.role}`,
+      `お名前：${form.name}`,
+      `メールアドレス：${form.email}`,
+      `電話番号：${form.phone || "（未記入）"}`,
+      "",
+      "自己PR・ご質問など：",
+      form.message || "",
+      "",
+    ].join("\n");
+    window.location.assign(
+      `${companyInfo.emailHref}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    );
     setSubmitted(true);
   };
 
@@ -141,36 +241,61 @@ export default function RecruitContent() {
           />
           <div className="mt-12 space-y-8">
             {positions.map((pos) => (
-              <article key={pos.id} className="gold-frame overflow-hidden">
+              <article
+                key={pos.id}
+                id={pos.id}
+                className="gold-frame scroll-mt-28 overflow-hidden"
+              >
                 <div className="border-b border-slate-300/70 bg-white/80 px-6 py-5 md:px-8 backdrop-blur-sm">
-                  <p className="font-display text-[0.65rem] font-extrabold tracking-[0.16em] text-gold">
-                    POSITION
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-display text-[0.65rem] font-extrabold tracking-[0.16em] text-gold">
+                      POSITION
+                    </p>
+                    {pos.badge ? (
+                      <span className="tag-chip tag-chip--red">{pos.badge}</span>
+                    ) : null}
+                  </div>
                   <h3 className="mt-2 font-serif text-xl font-bold tracking-wide text-foreground md:text-2xl">
-                    {pos.title}
+                    {pos.id === "contract" ? (
+                      <>
+                        制作部アシスタント
+                        <span className="inline-block">（業務委託）</span>
+                      </>
+                    ) : (
+                      pos.title
+                    )}
                   </h3>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[32rem] text-left text-sm">
-                    <tbody>
-                      <tr className="border-b border-border">
-                        <th className="w-[8.5rem] bg-surface/80 px-6 py-4 font-medium tracking-wide text-muted md:w-40 md:px-8">
-                          業務内容
-                        </th>
-                        <td className="px-6 py-4 leading-relaxed text-foreground md:px-8">
-                          {pos.duties}
-                        </td>
-                      </tr>
-                      <tr>
-                        <th className="bg-surface/80 px-6 py-4 font-medium tracking-wide text-muted md:px-8">
-                          求める人物像
-                        </th>
-                        <td className="px-6 py-4 leading-relaxed text-foreground md:px-8">
-                          {pos.profile}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                <dl className="divide-y divide-border text-sm">
+                  {pos.rows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="grid gap-1 px-6 py-4 md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-0 md:px-0 md:py-0"
+                    >
+                      <dt className="font-medium tracking-wide text-muted md:bg-surface/80 md:px-8 md:py-4">
+                        {row.label}
+                      </dt>
+                      <dd className="whitespace-pre-line leading-relaxed text-foreground md:px-8 md:py-4">
+                        {row.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="border-t border-border px-6 py-5 md:px-8">
+                  <a
+                    href={
+                      pos.id === "contract"
+                        ? contractApplyMail
+                        : applyMailto(pos.applyRole)
+                    }
+                    className="btn-dark min-h-11 w-full sm:w-auto"
+                  >
+                    <Mail className="h-4 w-4" />
+                    応募する
+                  </a>
+                  <p className="mt-3 text-xs leading-relaxed text-muted">
+                    メールアプリが開きます。送信先は {companyInfo.email} です。
+                  </p>
                 </div>
               </article>
             ))}
@@ -213,27 +338,35 @@ export default function RecruitContent() {
           />
           <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted md:text-base">
             まずは話を聞いてみたい方も歓迎です。希望職種を選択のうえ、お気軽にご応募ください。
+            下のボタンからメールアプリが開き、{companyInfo.email} 宛の応募メールを作成できます。
           </p>
 
           <div className="glass-panel mt-12 p-6 md:p-10">
             {submitted ? (
               <div className="flex min-h-[280px] flex-col items-center justify-center text-center">
-                <CheckCircle2 className="mb-4 h-10 w-10 text-gold" />
+                <Mail className="mb-4 h-10 w-10 text-gold" />
                 <h3 className="font-serif text-xl font-medium tracking-wide">
-                  応募を受け付けました
+                  メールアプリで送信してください
                 </h3>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-                  デモのため実送信は行いません。本番環境ではメール通知へ接続できます。
+                  入力内容を入れたメールを作成しています。メールアプリが開いたら、内容を確認して送信してください。
                   <br />
-                  担当より {companyInfo.email} よりご連絡いたします。
+                  開かない場合は、{companyInfo.email} 宛に直接お送りください。
                 </p>
+                <a
+                  href={applyMailto(form.role)}
+                  className="btn-dark mt-8 min-h-11"
+                >
+                  <Mail className="h-4 w-4" />
+                  メールアプリをもう一度開く
+                </a>
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
                     setForm(initial);
                   }}
-                  className="btn-gold-outline mt-8"
+                  className="btn-gold-outline mt-4 min-h-11"
                 >
                   フォームに戻る
                 </button>
@@ -326,9 +459,9 @@ export default function RecruitContent() {
                   >
                     プライバシーポリシー
                   </Link>
-                  <button type="submit" className="btn-dark w-full sm:w-auto">
+                  <button type="submit" className="btn-dark min-h-11 w-full sm:w-auto">
                     <Send className="h-4 w-4" />
-                    送信する
+                    メールで応募する
                   </button>
                 </div>
               </form>
