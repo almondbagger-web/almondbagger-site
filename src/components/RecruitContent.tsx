@@ -55,6 +55,11 @@ const positions: Position[] = [
       },
       { label: "活動場所", value: "都内近郊の各撮影現場（八王子近郊でなくてもOK）" },
       { label: "報酬", value: "経験・稼働日数に応じて相談" },
+      {
+        label: "応募方法",
+        value:
+          "「応募する」ボタンからメールでご応募ください。稼働開始可能日（いつから働けるか）と、稼働可能な曜日・頻度をお知らせください。",
+      },
     ],
     applyRole: "制作部アシスタント（業務委託）",
   },
@@ -106,6 +111,8 @@ const contractApplyBody = [
   "年齢：",
   "連絡先：",
   "運転免許の有無：",
+  "稼働開始可能日（いつから働けるか）：",
+  "稼働可能な曜日・頻度：",
   "志望動機：",
   "",
 ].join("\n");
@@ -123,6 +130,8 @@ function applyMailto(role: string, body?: string) {
       "年齢：",
       "連絡先：",
       "運転免許の有無：",
+      "稼働開始可能日（いつから働けるか）：",
+      "稼働可能な曜日・頻度：",
       "志望動機：",
       "",
     ].join("\n");
@@ -138,6 +147,8 @@ type FormState = {
   name: string;
   email: string;
   phone: string;
+  startDate: string;
+  availability: string;
   role: string;
   message: string;
 };
@@ -146,6 +157,8 @@ const initial: FormState = {
   name: "",
   email: "",
   phone: "",
+  startDate: "",
+  availability: "",
   role: "制作部アシスタント（業務委託）",
   message: "",
 };
@@ -165,6 +178,8 @@ export default function RecruitContent() {
       `お名前：${form.name}`,
       `メールアドレス：${form.email}`,
       `電話番号：${form.phone || "（未記入）"}`,
+      `稼働開始可能日（いつから働けるか）：${form.startDate || "（未記入）"}`,
+      `稼働可能な曜日・頻度：${form.availability || "（未記入）"}`,
       "",
       "自己PR・ご質問など：",
       form.message || "",
@@ -435,6 +450,34 @@ export default function RecruitContent() {
                         setForm((f) => ({ ...f, phone: e.target.value }))
                       }
                       placeholder="090-0000-0000"
+                    />
+                  </label>
+                </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <label className="block space-y-2">
+                    <span className="text-[0.78rem] font-medium tracking-wide text-muted">
+                      いつから働けますか
+                    </span>
+                    <input
+                      className="field-lux"
+                      value={form.startDate}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, startDate: e.target.value }))
+                      }
+                      placeholder="例：すぐに／2月上旬から"
+                    />
+                  </label>
+                  <label className="block space-y-2">
+                    <span className="text-[0.78rem] font-medium tracking-wide text-muted">
+                      稼働できる曜日・頻度
+                    </span>
+                    <input
+                      className="field-lux"
+                      value={form.availability}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, availability: e.target.value }))
+                      }
+                      placeholder="例：平日中心／週3日程度"
                     />
                   </label>
                 </div>
